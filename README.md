@@ -1,41 +1,61 @@
 # CampusResearch Agent：面向民族文化数字化调研的 AI 研究助手
 
-> 一个可落地的多节点 Agent 项目：围绕“民族文化数字化调研/课程论文/实践报告”场景，把本地资料读取、任务规划、证据检索、报告生成、质量自评和迭代改写串成闭环。项目可接入 Xiaomi MiMo、OpenAI-compatible API 或本地 Ollama 模型。
+CampusResearch Agent 是一个面向高校实践调研、民族文化数字化与课程报告写作的多节点 AI Agent 系统。项目将研究主题拆解、资料检索、证据增强写作、质量评估、自动改写和历史归档整合为一个可运行的工作流，适合用于课程实践、创新项目原型和文化遗产数字化调研场景。
 
-## 1. 项目亮点
+## 1. 项目概述
 
-CampusResearch Agent 不是简单的“聊天机器人”，而是一个可运行的研究工作流系统。用户输入研究主题后，系统会自动完成：
+在民族文化数字化、非遗保护和高校实践调研中，学生常常需要处理分散的调研记录、政策资料、访谈文本和技术说明。传统写作方式容易出现资料整理成本高、结构不清晰、证据支撑不足、初稿质量不稳定等问题。CampusResearch Agent 通过多节点协作的方式，将复杂研究任务拆解为可执行流程，使系统不仅能够生成文本，还能够完成任务规划、工具检索、质量检查和迭代优化。
 
-1. **Planner 节点**：拆解研究任务，生成调研角度、材料需求和输出结构。
-2. **Retriever 工具**：从 `data/sample_docs` 或用户自备资料中检索相关证据片段。
-3. **Writer 节点**：根据计划和证据生成结构化报告。
-4. **Critic 节点**：从“事实依据、结构完整性、可落地性、表达质量”四个维度评分。
-5. **Reviser 节点**：根据批评意见自动修改，形成最终版本。
-6. **Memory 模块**：保存历史任务、评分、生成结果，便于后续持续优化。
+用户输入一个研究主题后，系统会自动生成研究计划，从本地资料库中检索相关证据，基于证据生成报告初稿，再通过评估节点给出质量评分和修改建议，最后输出修改后的版本，并将任务记录保存到本地记忆文件中，方便后续复盘和持续优化。
 
-这类“拆解 → 工具调用 → 执行 → 评价 → 优化 → 记忆”的闭环，适合展示 Agent 工程复杂度，也适合申请 MiMo Token 额度。
+## 2. 核心功能
 
-## 2. 适合填写申请表的项目描述
+1. **任务规划**：根据输入主题生成研究目标、核心问题、资料需求和报告结构。
+2. **本地资料检索**：从 `data/sample_docs` 中读取 Markdown 文档，并使用 TF-IDF 与余弦相似度检索相关片段。
+3. **证据增强写作**：将计划和检索证据共同传入写作节点，生成结构化报告初稿。
+4. **质量评估**：从事实依据、结构完整性、可落地性和表达质量四个维度进行评分。
+5. **自动改写**：根据评估意见对初稿进行修订，输出最终版本。
+6. **运行记忆**：将主题、计划、证据、评分、结果和元数据保存到 `outputs/memory.jsonl`。
 
-我基于 Python 构建了一个面向高校实践调研与民族文化数字化场景的多节点 AI Agent 系统 CampusResearch Agent。系统不只是调用大模型生成文本，而是将研究任务拆解为 Planner、Retriever、Writer、Critic、Reviser、Memory 六个协同节点，形成“主题输入 → 任务规划 → 本地资料检索 → 证据增强写作 → 自动质量评估 → 迭代改写 → 结果归档”的完整闭环。项目支持接入 Xiaomi MiMo / OpenAI-compatible API，也支持在无 API Key 时用规则模式运行，便于演示和测试。目前已实现 CLI 和 Streamlit Web 两种交互方式，可针对民族文化数字化、非遗保护、三维数据采集、调研报告等主题生成带证据依据的初稿，并自动给出评分和修改建议。后续计划使用 MiMo 的长上下文与 Agent 能力扩展为多资料、多轮调研、多版本对比和自动生成 GitHub/论文报告的研究助手，预计单次完整任务会包含 5 个以上模型调用节点、数千到数万 Token 上下文和多轮自评改写，因此需要申请更高 Token 额度进行持续开发与真实测试。
+## 3. Agent 工作流
 
-## 3. 快速开始
+```text
+User Topic
+   ↓
+Planner：拆解研究任务
+   ↓
+Retriever：检索本地资料
+   ↓
+Writer：生成报告初稿
+   ↓
+Critic：评估内容质量
+   ↓
+Reviser：根据反馈改写
+   ↓
+Memory：保存运行记录
+```
 
-### 3.1 安装环境
+这种流程体现了 Agent 系统的典型特征：任务分解、工具调用、状态传递、结果评估和迭代优化。项目保留了清晰的模块边界，方便后续扩展更多工具节点，例如网页检索、图片 OCR、知识图谱构建、参考文献整理和多版本对比。
+
+## 4. 快速开始
+
+### 4.1 安装环境
 
 ```bash
 git clone <your-repo-url>
 cd mimo-campus-research-agent
 python -m venv .venv
+
 # Windows
 .venv\Scripts\activate
+
 # macOS / Linux
 source .venv/bin/activate
 
 pip install -r requirements.txt
 ```
 
-### 3.2 配置 API Key
+### 4.2 配置模型接口
 
 复制环境变量模板：
 
@@ -43,46 +63,38 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-然后填写：
+然后根据实际模型服务填写：
 
 ```env
-MIMO_API_KEY=你的_API_Key
-MIMO_BASE_URL=https://platform.xiaomimimo.com/v1
-MIMO_MODEL=mimo-v2-pro
+MIMO_API_KEY=your_api_key_here
+MIMO_BASE_URL=https://example.com/v1
+MIMO_MODEL=your_model_name
 ```
 
-如果实际开放平台提供的 Base URL 或模型名不同，请按平台控制台显示为准。本项目使用 OpenAI-compatible Chat Completions 接口风格，便于替换为其他模型。
+项目使用 OpenAI-compatible Chat Completions 接口风格，因此可以较方便地替换为不同的大模型服务。如果没有配置 API Key，系统会自动启用 Mock 模式，便于本地演示和流程测试。
 
-### 3.3 CLI 运行
+### 4.3 CLI 运行
 
 ```bash
 python -m src.cli --topic "以三维扫描技术保护皇家琉璃文化遗产的可行性研究"
 ```
 
-运行后会在 `outputs/` 下生成 Markdown 报告和 JSON 运行日志。
+运行后会在 `outputs/` 目录下生成 Markdown 报告和 JSON 运行日志。
 
-### 3.4 Web 界面运行
+### 4.4 Web 界面运行
 
 ```bash
 streamlit run src/app.py
 ```
 
-在页面中输入主题，点击生成即可。
+打开页面后输入研究主题，点击生成即可查看计划、证据、评分和最终报告。
 
-### 3.5 无 API Key 演示
-
-没有 API Key 也可以运行。系统会自动启用 Mock LLM，生成可演示的规则化结果：
-
-```bash
-python -m src.cli --topic "民族文化数字化保护中的三维数据采集应用"
-```
-
-## 4. 项目结构
+## 5. 项目结构
 
 ```text
 mimo-campus-research-agent/
 ├── data/
-│   └── sample_docs/          # 示例资料，可换成自己的调研材料
+│   └── sample_docs/          # 示例资料，可替换为自己的调研材料
 ├── outputs/                  # 自动生成的报告和运行日志
 ├── src/
 │   ├── agent.py              # 多节点 Agent 主流程
@@ -90,7 +102,7 @@ mimo-campus-research-agent/
 │   ├── cli.py                # 命令行入口
 │   ├── config.py             # 配置读取
 │   ├── evaluator.py          # 质量评分与报告解析
-│   ├── llm.py                # MiMo/OpenAI-compatible 调用封装
+│   ├── llm.py                # OpenAI-compatible 调用封装与 Mock 模式
 │   ├── memory.py             # 任务记忆
 │   ├── prompts.py            # Prompt 模板
 │   ├── retriever.py          # 本地资料检索
@@ -103,14 +115,25 @@ mimo-campus-research-agent/
 └── README.md
 ```
 
-## 5. 可扩展方向
+## 6. 示例主题
 
-- 接入 MiMo 长上下文能力，一次性读取完整论文、访谈记录、调研图片 OCR 文本。
-- 增加网页检索工具，自动获取政策、文旅项目、非遗案例等公开资料。
-- 增加“导师审稿 Agent”，按学术论文、实践报告、项目申报书等不同标准评分。
-- 增加“GitHub 自动整理 Agent”，自动生成 README、技术路线图、运行日志和 Demo 数据。
-- 增加“多轮调研记忆”，让系统持续积累某一民族文化主题的资料库。
+可以尝试输入以下主题：
 
-## 6. 注意
+```text
+以三维扫描技术保护皇家琉璃文化遗产的可行性研究
+民族文化数字化保护中的三维数据采集应用
+高校实践调研中 AI Agent 的资料整理与报告生成方法
+非遗展陈空间数字化建模与智能写作辅助系统设计
+```
 
-本项目生成内容仅用于辅助研究和写作，最终报告仍需人工核对事实、引用来源和学术规范。
+## 7. 可扩展方向
+
+- 增加网页检索工具，自动获取政策、文旅项目和非遗案例等公开资料。
+- 增加图片 OCR 节点，将调研图片、展板和手写记录转化为可检索文本。
+- 增加参考文献整理节点，自动生成规范化引用建议。
+- 增加多轮调研记忆，让系统持续积累某一文化主题的资料库。
+- 增加报告模板选择，支持课程报告、项目申报书、论文初稿和实践总结等不同输出形式。
+
+## 8. 注意事项
+
+本项目生成内容仅用于辅助研究和写作，最终报告仍需人工核对事实、引用来源和学术规范。示例资料仅用于演示系统流程，实际使用时应替换为真实、可靠、可引用的调研材料。
